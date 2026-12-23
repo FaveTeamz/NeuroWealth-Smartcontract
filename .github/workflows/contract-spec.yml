@@ -10,12 +10,14 @@ on:
       - 'neurowealth-vault/Cargo.toml'
       - 'neurowealth-vault/Cargo.lock'
       - 'scripts/generate-spec.py'
+      - 'scripts/check-spec-reproducibility.py'
       - 'scripts/validate-spec.py'
       - 'scripts/vault-error-snapshot.json'
       - 'scripts/generate-client.js'
       - 'scripts/bump-client-version.js'
       - '.github/workflows/contract-spec.yml'
   pull_request:
+    # Include workflow-only edits in the reproducibility gate.
     branches:
       - main
       - develop
@@ -24,7 +26,9 @@ on:
       - 'neurowealth-vault/Cargo.toml'
       - 'neurowealth-vault/Cargo.lock'
       - 'contract-spec.json'
+      - '.github/workflows/contract-spec.yml'
       - 'scripts/generate-spec.py'
+      - 'scripts/check-spec-reproducibility.py'
       - 'scripts/validate-spec.py'
       - 'scripts/vault-error-snapshot.json'
       - 'scripts/generate-client.js'
@@ -64,10 +68,8 @@ jobs:
             --target wasm32-unknown-unknown \
             --release
       
-      - name: 🔧 Generate contract specification
-        run: |
-          echo "Generating contract specification from Soroban contract..."
-          python3 scripts/generate-spec.py
+      - name: Compare two clean contract spec generations
+        run: python3 scripts/check-spec-reproducibility.py
       
       - name: ✅ Validate contract specification
         run: |
