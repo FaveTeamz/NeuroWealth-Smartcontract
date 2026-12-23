@@ -55,21 +55,21 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Compare two clean contract spec generations
+        run: python3 scripts/check-spec-reproducibility.py
+
       - name: 🦀 Set up Rust
         uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
 
       - name: 🏗️ Compile vault WASM
         working-directory: neurowealth-vault
         run: |
           RUSTFLAGS="-C target-cpu=mvp" cargo build \
             -p neurowealth-vault \
-            --target wasm32-unknown-unknown \
+            --target wasm32v1-none \
             --release
-      
-      - name: Compare two clean contract spec generations
-        run: python3 scripts/check-spec-reproducibility.py
       
       - name: ✅ Validate contract specification
         run: |
