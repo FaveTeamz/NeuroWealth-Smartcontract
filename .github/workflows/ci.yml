@@ -19,6 +19,14 @@ env:
   WASM_SIZE_LIMIT_BYTES: 1500000
 
 jobs:
+  lockfile-fixture:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash scripts/fixture-lockfile-drift.sh
+
   # Secret scan (#605): fails the build if any commit in the PR (or push)
   # introduces a Stellar secret seed, .env contents, or anything else the
   # gitleaks ruleset in .gitleaks.toml matches. Full history is fetched so
@@ -166,16 +174,16 @@ jobs:
               RUSTDOCFLAGS="-D warnings" cargo doc --no-deps
               ;;
             vault-client-typecheck)
-              npm ci
+              bash "$GITHUB_WORKSPACE/scripts/install-workspace.sh"
               npm run typecheck
               record_duration "Vault client tests" npm run test
               ;;
             vault-ui-test)
-              npm install
+              bash "$GITHUB_WORKSPACE/scripts/install-workspace.sh"
               record_duration "Vault UI tests" npm run test
               ;;
             frontend-lint)
-              npm ci
+              bash "$GITHUB_WORKSPACE/scripts/install-workspace.sh"
               npm run lint
               ;;
             build-wasm)
@@ -837,7 +845,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: frontend
-        run: npm ci
+        run: bash "$GITHUB_WORKSPACE/scripts/install-workspace.sh"
 
       - name: Install Playwright Chromium with system dependencies
         working-directory: frontend
