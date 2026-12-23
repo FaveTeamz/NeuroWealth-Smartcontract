@@ -63,6 +63,7 @@ pg_dump \
   ${PGDUMP_EXTRA_OPTS:-} \
   "${DATABASE_URL}" \
   --file="${BACKUP_PATH}"
+COMPRESSED_BYTES=$(wc -c < "$BACKUP_PATH")
 log "pg_dump complete. Size: $(du -sh "${BACKUP_PATH}" | cut -f1)"
 
 # ---------------------------------------------------------------------------
@@ -133,6 +134,15 @@ cat > "${HEALTH_JSON}" <<EOF
   "status": "ok"
 }
 EOF
+
+# Only verified uploads contribute to the rolling history. A missing beacon
+# is normal on the first run or when upgrading from the old beacon format.
+previous="$TMPDIR/previous.json"
+if ! aws s3 cp --region "$AWS_REGION" \
+    "s3://${BACKUP_S3_BUCKET}/${S3_PREFIX}backup-health.json" "$previous" 2>/dev/null; then
+  log "Previous health beacon unavailable, starting new size history"
+fi
+python3 "$(dirname "$0")/record-size.py" "$previous" "$HEALTH_JSON" "$COMPRESSED_BYTES"
 
 aws s3 cp \
   --region "${AWS_REGION}" \
